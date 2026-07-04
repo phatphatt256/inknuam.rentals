@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>อิ้งค์และน่วม ให้เช่ามือถือ</title>
+    <!-- โหลดฟอนต์ Kanit เพื่อความสวยงามอ่านง่าย -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* ส่วนนี้คือ CSS จัดการความสวยงามสไตล์มินิมอล */
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background-color: #f4f6f9; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+        }
+        .container { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05); 
+            max-width: 400px; 
+            width: 100%; 
+        }
+        h2 { 
+            text-align: center; 
+            color: #333; 
+            margin-top: 0;
+        }
+        label { 
+            font-size: 14px; 
+            color: #555; 
+            margin-bottom: 8px; 
+            display: block; 
+            font-weight: 500;
+        }
+        input, select, button { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 20px; 
+            border-radius: 10px; 
+            border: 1px solid #ddd; 
+            box-sizing: border-box; 
+            font-family: 'Kanit', sans-serif;
+            font-size: 15px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #333;
+        }
+        button { 
+            background: #222; 
+            color: white; 
+            font-weight: 500; 
+            font-size: 16px;
+            cursor: pointer; 
+            border: none; 
+            transition: 0.3s;
+        }
+        button:hover { 
+            background: #444; 
+        }
+        .status {
+            text-align: center;
+            font-size: 14px;
+            color: #28a745;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>📱 เช็คคิว & ราคาเช่ามือถือ</h2>
+        <form id="bookingForm">
+            <label>เลือกวันที่ต้องการเช่า</label>
+            <input type="date" id="date" required>
+
+            <label>เลือกรุ่นมือถือ</label>
+            <select id="model" required>
+                <option value="">-- กรุณาเลือกรุ่น --</option>
+                <option value="S25 Ultra">Samsung Galaxy S25 Ultra</option>
+                <option value="S24 Ultra">Samsung Galaxy S24 Ultra</option>
+                <option value="S23 Ultra">Samsung Galaxy S23 Ultra</option>
+                <option value="iPhone 17 Pro Max">iPhone 17 Pro Max</option>
+                <option value="iPhone 16 Pro Max">iPhone 16 Pro Max</option>
+            </select>
+
+            <button type="submit">เช็คคิวและราคาเลย</button>
+        </form>
+        <p id="statusMessage" class="status"></p>
+    </div>
+
+    <script>
+        /* ส่วนนี้คือ JavaScript รอเชื่อมต่อกับระบบ Google Apps Script ของคุณในอนาคต */
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault(); // ป้องกันไม่ให้เว็บรีเฟรช
+            document.getElementById('statusMessage').style.color = "#666";
+            document.getElementById('statusMessage').innerText = "⏳ กำลังค้นหาข้อมูลจากระบบ...";
+            
+            // จำลองการโหลดข้อมูล 1.5 วินาที
+            setTimeout(() => {
+                document.getElementById('statusMessage').style.color = "#28a745";
+                document.getElementById('statusMessage').innerText = "✅ คิวว่าง! (นี่คือหน้าเว็บจำลองสำหรับทดสอบ)";
+            }, 1500);
+        });
+    </script>
+
+</body>
+</html>

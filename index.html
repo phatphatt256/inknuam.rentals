@@ -3,112 +3,310 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>อิ้งค์และน่วม ให้เช่ามือถือ</title>
-    <!-- โหลดฟอนต์ Kanit เพื่อความสวยงามอ่านง่าย -->
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <title>ระบบจองคิว - อิ้งค์และน่วมให้เช่ามือถือ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- นำเข้าไลบรารีสำหรับทำรูปสลิปตอนจบ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        /* ส่วนนี้คือ CSS จัดการความสวยงามสไตล์มินิมอล */
-        body { 
-            font-family: 'Kanit', sans-serif; 
-            background-color: #f4f6f9; 
-            margin: 0; 
-            padding: 20px; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            min-height: 100vh;
-        }
-        .container { 
-            background: white; 
-            padding: 30px; 
-            border-radius: 16px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05); 
-            max-width: 400px; 
-            width: 100%; 
-        }
-        h2 { 
-            text-align: center; 
-            color: #333; 
-            margin-top: 0;
-        }
-        label { 
-            font-size: 14px; 
-            color: #555; 
-            margin-bottom: 8px; 
-            display: block; 
-            font-weight: 500;
-        }
-        input, select, button { 
-            width: 100%; 
-            padding: 12px; 
-            margin-bottom: 20px; 
-            border-radius: 10px; 
-            border: 1px solid #ddd; 
-            box-sizing: border-box; 
-            font-family: 'Kanit', sans-serif;
-            font-size: 15px;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #333;
-        }
-        button { 
-            background: #222; 
-            color: white; 
-            font-weight: 500; 
-            font-size: 16px;
-            cursor: pointer; 
-            border: none; 
-            transition: 0.3s;
-        }
-        button:hover { 
-            background: #444; 
-        }
-        .status {
-            text-align: center;
-            font-size: 14px;
-            color: #28a745;
-            font-weight: 500;
-        }
+        body { font-family: 'Kanit', sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
+        .container { background: white; max-width: 500px; margin: 0 auto; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        h2 { text-align: center; color: #222; margin-top: 0; }
+        .step-page { display: none; } /* ซ่อนทุกหน้าไว้ก่อน */
+        .step-page.active { display: block; } /* โชว์เฉพาะหน้าที่มีคลาส active */
+        
+        /* สไตล์ปุ่มและฟอร์ม */
+        label { font-size: 14px; font-weight: 500; display: block; margin: 15px 0 5px; }
+        input, select, button { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-family: 'Kanit', sans-serif; box-sizing: border-box; font-size: 15px; }
+        input[type="file"] { padding: 8px; font-size: 13px; }
+        button { background: #222; color: white; font-weight: 500; cursor: pointer; border: none; margin-top: 20px; transition: 0.3s; }
+        button:hover { background: #444; }
+        button.btn-secondary { background: #ddd; color: #333; margin-top: 10px; }
+        button.btn-line { background: #00B900; font-size: 16px; font-weight: 600; }
+        
+        /* สไตล์กล่องเตือนความจำ */
+        .alert-box { background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; border-left: 4px solid #ffeeba; }
+        .alert-box ul { padding-left: 20px; margin-top: 5px; }
+        .text-red { color: #dc3545; font-weight: 600; }
+        
+        /* สไตล์ตัวจับเวลา */
+        .timer-bar { background: #dc3545; color: white; text-align: center; padding: 10px; font-size: 18px; font-weight: 600; border-radius: 8px; margin-bottom: 20px; position: sticky; top: 10px; z-index: 100; box-shadow: 0 4px 10px rgba(220,53,69,0.3); }
+        
+        /* ป๊อปอัป */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; max-width: 400px; width: 100%; }
+        
+        /* สลิปตอนจบ */
+        .slip-box { border: 2px dashed #ddd; padding: 20px; border-radius: 12px; margin-bottom: 20px; background: #fafafa; }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h2>📱 เช็คคิว & ราคาเช่ามือถือ</h2>
-        <form id="bookingForm">
-            <label>เลือกวันที่ต้องการเช่า</label>
-            <input type="date" id="date" required>
+        
+        <!-- หน้าที่ 1: เลือกวันที่และกติกา -->
+        <div id="page-1" class="step-page active">
+            <h2>📱 เช็คคิว & ราคาเช่ามือถือ</h2>
+            <div class="alert-box">
+                <b>📝 เตรียมตัวให้พร้อมก่อนกดจองคิว (สำคัญมาก!)</b><br>
+                เพื่อความรวดเร็ว ระบบมีเวลาให้ทำรายการ <span class="text-red">20 นาที</span> กรุณาเตรียมข้อมูลดังนี้:
+                <ul>
+                    <li>สำเนาบัตรประชาชน (ชื่อตรงกับบัญชีที่โอน)</li>
+                    <li>หากอายุต่ำกว่า 20 ปี รบกวนแจ้งผู้ปกครองให้รับทราบและยินยอม (ใช้สำเนาบัตรผู้ปกครองเพิ่มเติม) ซึ่งหากในอนาคตมีปัญหาในการเช่าทุกประการ การทำธุรกรรมนี้จะไม่เป็นโมฆียะในทุกกรณี</li>
+                    <li>บัตรคอนเสิร์ต / งาน ที่เข้าชม / สิทธิ์ผู้โชคดี / หลักฐานการเดินทาง</li>
+                    <li>รูปหน้าแอคเคาท์ทั้ง 3 แอค (FB, IG, X แอคหลักเท่านั้น)</li>
+                </ul>
+                ⚠️ <b>เงื่อนไขสำคัญ:</b> วันรับเครื่อง ผู้เช่าต้องเซ็นสัญญาเช่า หากไม่สะดวกทำสัญญา ทางร้านขอสงวนสิทธิ์ยกเลิกโดยไม่คืนเงินจองทุกกรณี
+            </div>
+            
+            <label>เลือกวันที่ต้องการใช้งาน (ไป-กลับ)</label>
+            <input type="date" id="inputDate" required>
+            
+            <button onclick="goToPage2()">ตรวจสอบคิวว่าง</button>
+        </div>
 
-            <label>เลือกรุ่นมือถือ</label>
-            <select id="model" required>
-                <option value="">-- กรุณาเลือกรุ่น --</option>
-                <option value="S25 Ultra">Samsung Galaxy S25 Ultra</option>
-                <option value="S24 Ultra">Samsung Galaxy S24 Ultra</option>
-                <option value="S23 Ultra">Samsung Galaxy S23 Ultra</option>
-                <option value="iPhone 17 Pro Max">iPhone 17 Pro Max</option>
-                <option value="iPhone 16 Pro Max">iPhone 16 Pro Max</option>
+        <!-- หน้าที่ 2: เลือกรุ่นมือถือ (ส่วนนี้จะถูกพัฒนาต่อเพื่อต่อกับ Google Sheets ทีหลัง) -->
+        <div id="page-2" class="step-page">
+            <h2>เลือกรุ่นที่ต้องการเช่า</h2>
+            <p style="text-align:center; font-size:14px; color:#666;">งาน: <span id="displayDateText"></span></p>
+            
+            <label>เลือกรุ่นที่ว่าง</label>
+            <select id="inputModel">
+                <option value="S25 Ultra">Samsung Galaxy S25 Ultra (ว่าง)</option>
+                <option value="iPhone 17 Pro Max">iPhone 17 Pro Max (ว่าง)</option>
             </select>
+            
+            <button onclick="showLockQueueModal()">ดำเนินการจองคิว</button>
+            <button class="btn-secondary" onclick="showPage('page-1')">ย้อนกลับ</button>
+        </div>
 
-            <button type="submit">เช็คคิวและราคาเลย</button>
-        </form>
-        <p id="statusMessage" class="status"></p>
+        <!-- หน้าที่ 3: ฟอร์มกรอกข้อมูล (เริ่มจับเวลา) -->
+        <div id="page-3" class="step-page">
+            <div id="timerDisplay" class="timer-bar">⏳ เหลือเวลา 20:00</div>
+            <h2>ข้อมูลการจอง</h2>
+            <p style="text-align:center; font-size:14px; color:#666;">กรุณาโอนเงินมัดจำ 300฿ เข้าบัญชีร้าน (สแกน QR Code)</p>
+            
+            <!-- จำลองรูป QR Code -->
+            <div style="text-align:center; margin-bottom:20px;">
+                <img src="https://via.placeholder.com/150x150.png?text=QR+Code" alt="QR Code จ่ายเงิน" style="border-radius:12px;">
+            </div>
+
+            <label>ชื่อ-นามสกุล (ตรงกับสลิป)</label>
+            <input type="text" id="inputName" required>
+            
+            <label>ชื่อเล่น</label>
+            <input type="text" id="inputNickname" required>
+            
+            <label>อายุ</label>
+            <input type="number" id="inputAge" oninput="checkAge()" required>
+            
+            <label>เบอร์โทรศัพท์</label>
+            <input type="tel" id="inputPhone" required>
+
+            <hr style="border: 0.5px solid #eee; margin: 25px 0;">
+            
+            <label>1. แนบสลิปโอนเงินมัดจำ</label>
+            <input type="file" id="fileSlip" accept="image/*">
+            
+            <label>2. แนบบัตรประชาชน</label>
+            <input type="file" id="fileIdCard" accept="image/*">
+            
+            <!-- ช่องสำหรับผู้ปกครอง (ซ่อนไว้ก่อน จะโชว์เมื่ออายุน้อยกว่า 20) -->
+            <div id="parentDocSection" style="display:none; background:#fef0f0; padding:15px; border-radius:8px; margin-top:10px;">
+                <label style="color:#dc3545;">*อายุต่ำกว่า 20 ปี: แนบบัตรประชาชนผู้ปกครอง</label>
+                <input type="file" id="fileParentId" accept="image/*">
+            </div>
+
+            <label>3. บัตรคอนเสิร์ต / สิทธิ์ผู้โชคดี / ตั๋วเดินทาง</label>
+            <input type="file" id="fileEvent" accept="image/*">
+
+            <label>4. โซเชียลมีเดีย (กรุณาแนบให้ครบ)</label>
+            <input type="file" id="fileFB" accept="image/*" placeholder="Facebook">
+            <input type="file" id="fileIG" accept="image/*" placeholder="Instagram" style="margin-top:5px;">
+            <input type="file" id="fileX" accept="image/*" placeholder="X (Twitter)" style="margin-top:5px;">
+            <p id="socialError" style="color:red; font-size:12px; display:none;">*กรุณาแนบช่องทางโซเชียลมีเดียอย่างน้อย 2 ช่องทาง</p>
+
+            <button onclick="goToReview()">ตรวจสอบข้อมูล</button>
+        </div>
+
+        <!-- หน้าที่ 4: รีวิวข้อมูล -->
+        <div id="page-4" class="step-page">
+            <h2>ตรวจสอบความถูกต้อง</h2>
+            <div class="alert-box">
+                กรุณาตรวจสอบข้อมูลก่อนกดยืนยัน (เวลายังคงเดินอยู่)
+            </div>
+            
+            <div style="background:#fafafa; padding:15px; border-radius:8px; margin-bottom:20px; font-size:14px;">
+                <p><b>รุ่นที่จอง:</b> <span id="revModel"></span></p>
+                <p><b>ชื่อ-นามสกุล:</b> <span id="revName"></span></p>
+                <p><b>อายุ:</b> <span id="revAge"></span></p>
+                <p><b>เบอร์โทร:</b> <span id="revPhone"></span></p>
+            </div>
+            
+            <button onclick="submitBooking()">ยืนยันการจองคิว</button>
+            <button class="btn-secondary" onclick="showPage('page-3')">กลับไปแก้ไขข้อมูล</button>
+        </div>
+
+        <!-- หน้าที่ 5: หน้าสุดท้าย (สลิป + ปุ่ม LINE) -->
+        <div id="page-5" class="step-page">
+            <h2>🎉 จองคิวใกล้เสร็จแล้ว!</h2>
+            <p style="text-align:center;">ขั้นตอนสุดท้ายแจ้งแอดมินรับทราบยืนยันคิว</p>
+            
+            <div id="slipArea" class="slip-box">
+                <h3 style="text-align:center; margin:0 0 10px; color:#222;">อิ้งค์และน่วมให้เช่ามือถือ</h3>
+                <hr style="border: 0.5px solid #ccc; margin-bottom:15px;">
+                <p><b>วันที่ทำรายการ:</b> <span id="slipDate"></span></p>
+                <p><b>รหัสจอง (อ้างอิง):</b> <span id="slipId"></span></p>
+                <p><b>รุ่นมือถือ:</b> <span id="slipModel"></span></p>
+                <p><b>ชื่อลูกค้า:</b> <span id="slipName"></span></p>
+                <p style="text-align:center; color:#28a745; font-weight:bold; margin-top:15px;">รอดำเนินการตรวจสอบเอกสาร</p>
+            </div>
+
+            <p style="text-align:center; font-size:13px; color:#dc3545; font-weight:500;">👇 กดค้างที่รูปด้านบนเพื่อเซฟรูป แล้วกดปุ่มเขียวส่งให้แอดมิน 👇</p>
+            
+            <button class="btn-line" onclick="window.location.href='https://lin.ee/n88TA4k'">🟢 ส่งใบยืนยันการจองทาง LINE</button>
+        </div>
+
+    </div>
+
+    <!-- Modal ป๊อปอัปก่อนจับเวลา -->
+    <div id="lockQueueModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3 style="margin-top:0; color:#dc3545;">⏳ ยืนยันการจองคิวและล็อกเครื่อง</h3>
+            <p style="font-size:14px;">คิวนี้จะถูกล็อกให้คุณเป็นเวลา <b>20 นาที</b> กรุณาเตรียมเอกสารดังนี้:</p>
+            <ul style="font-size:13px; padding-left:20px; color:#444;">
+                <li>สำเนาบัตรประชาชน (ชื่อตรงกับบัญชีที่โอน)</li>
+                <li>บัตรประชาชนผู้ปกครอง (หากอายุต่ำกว่า 20 ปี)</li>
+                <li>บัตรคอนเสิร์ต / สิทธิ์ผู้โชคดี / หลักฐานเดินทาง</li>
+                <li>รูปหน้าแอคเคาท์ 3 ช่องทาง (FB, IG, X)</li>
+            </ul>
+            <p style="font-size:13px; color:#dc3545; font-weight:600; text-align:center; background:#fef0f0; padding:10px; border-radius:6px;">
+                *ทุกเอกสารต้องเขียนลายน้ำว่า:<br>"ใช้สำหรับเช่าโทรศัพท์กับธนากรและพัทธ์ธีราเท่านั้น"
+            </p>
+            <button onclick="startBooking()">เริ่มกรอกข้อมูล (เริ่มจับเวลา)</button>
+            <button class="btn-secondary" onclick="closeModal()">ยกเลิก</button>
+        </div>
     </div>
 
     <script>
-        /* ส่วนนี้คือ JavaScript รอเชื่อมต่อกับระบบ Google Apps Script ของคุณในอนาคต */
-        document.getElementById('bookingForm').addEventListener('submit', function(e) {
-            e.preventDefault(); // ป้องกันไม่ให้เว็บรีเฟรช
-            document.getElementById('statusMessage').style.color = "#666";
-            document.getElementById('statusMessage').innerText = "⏳ กำลังค้นหาข้อมูลจากระบบ...";
-            
-            // จำลองการโหลดข้อมูล 1.5 วินาที
-            setTimeout(() => {
-                document.getElementById('statusMessage').style.color = "#28a745";
-                document.getElementById('statusMessage').innerText = "✅ คิวว่าง! (นี่คือหน้าเว็บจำลองสำหรับทดสอบ)";
-            }, 1500);
-        });
-    </script>
+        let timerInterval;
+        let timeLeft = 1200; // 20 นาที = 1200 วินาที
+        let isBookingStarted = false;
 
+        // ฟังก์ชันสลับหน้า
+        function showPage(pageId) {
+            document.querySelectorAll('.step-page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0); // เลื่อนจอขึ้นบนสุดเสมอ
+        }
+
+        // หน้า 1 ไป 2
+        function goToPage2() {
+            const date = document.getElementById('inputDate').value;
+            if(!date) { alert("กรุณาเลือกวันที่ก่อนครับ"); return; }
+            document.getElementById('displayDateText').innerText = date;
+            showPage('page-2');
+        }
+
+        // เปิดป๊อปอัปด่านวัดใจ
+        function showLockQueueModal() {
+            document.getElementById('lockQueueModal').style.display = "flex";
+        }
+        function closeModal() {
+            document.getElementById('lockQueueModal').style.display = "none";
+        }
+
+        // เริ่มจับเวลาและเข้าสู่ฟอร์ม (ยึดคิว)
+        function startBooking() {
+            closeModal();
+            isBookingStarted = true;
+            
+            // ดักจับการกด Back
+            history.pushState(null, null, location.href);
+            window.onpopstate = function () {
+                if(isBookingStarted) {
+                    alert("⚠️ คิวของคุณหลุดแล้ว! เนื่องจากมีการออกหรือกดย้อนกลับ กรุณาเริ่มต้นทำรายการใหม่");
+                    location.reload(); // รีเฟรชล้างค่าทิ้งหมด
+                }
+            };
+
+            showPage('page-3');
+            startTimer();
+        }
+
+        // ระบบจับเวลา
+        function startTimer() {
+            const display = document.getElementById('timerDisplay');
+            timerInterval = setInterval(function () {
+                let minutes = parseInt(timeLeft / 60, 10);
+                let seconds = parseInt(timeLeft % 60, 10);
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                display.textContent = "⏳ เหลือเวลา " + minutes + ":" + seconds;
+                
+                if (--timeLeft < 0) {
+                    clearInterval(timerInterval);
+                    isBookingStarted = false;
+                    alert("หมดเวลา 20 นาทีแล้วครับ คิวของคุณถูกยกเลิก กรุณาทำรายการใหม่");
+                    location.reload();
+                }
+            }, 1000);
+        }
+
+        // เช็กอายุเพื่อเปิดช่องผู้ปกครอง
+        function checkAge() {
+            const age = document.getElementById('inputAge').value;
+            const parentDoc = document.getElementById('parentDocSection');
+            if (age && age < 20) {
+                parentDoc.style.display = "block";
+            } else {
+                parentDoc.style.display = "none";
+            }
+        }
+
+        // ตรวจสอบและไปหน้ารีวิว
+        function goToReview() {
+            // ตรวจสอบว่าแนบโซเชียลอย่างน้อย 2 ไฟล์หรือไม่
+            const fb = document.getElementById('fileFB').files.length;
+            const ig = document.getElementById('fileIG').files.length;
+            const x = document.getElementById('fileX').files.length;
+            
+            if ((fb + ig + x) < 2) {
+                document.getElementById('socialError').style.display = "block";
+                return;
+            }
+            document.getElementById('socialError').style.display = "none";
+
+            // ดึงข้อมูลไปโชว์หน้ารีวิว
+            document.getElementById('revModel').innerText = document.getElementById('inputModel').value;
+            document.getElementById('revName').innerText = document.getElementById('inputName').value;
+            document.getElementById('revAge').innerText = document.getElementById('inputAge').value;
+            document.getElementById('revPhone').innerText = document.getElementById('inputPhone').value;
+            
+            showPage('page-4');
+        }
+
+        // ยืนยันการจองและสร้างสลิป
+        function submitBooking() {
+            clearInterval(timerInterval); // หยุดเวลา
+            isBookingStarted = false; // ปลดล็อกปุ่ม Back ให้ทำงานปกติ
+            
+            // สร้างข้อมูลสลิป
+            const today = new Date();
+            document.getElementById('slipDate').innerText = today.toLocaleDateString('th-TH') + " " + today.toLocaleTimeString('th-TH');
+            document.getElementById('slipId').innerText = "INK-" + Math.floor(100000 + Math.random() * 900000); // จำลองรหัส
+            document.getElementById('slipModel').innerText = document.getElementById('inputModel').value;
+            document.getElementById('slipName').innerText = document.getElementById('inputName').value;
+            
+            showPage('page-5');
+            
+            // ใช้ไลบรารี html2canvas แคปหน้าจอส่วนสลิปให้เป็นรูปภาพ
+            setTimeout(() => {
+                html2canvas(document.getElementById("slipArea")).then(canvas => {
+                    const imgData = canvas.toDataURL("image/png");
+                    document.getElementById("slipArea").innerHTML = `<img src="${imgData}" style="width:100%; border-radius:12px;">`;
+                });
+            }, 500);
+        }
+    </script>
 </body>
 </html>

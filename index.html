@@ -5,37 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ระบบจองคิว - อิ้งค์และน่วมให้เช่ามือถือ</title>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
     <!-- นำเข้าไลบรารีสำหรับทำรูปสลิปตอนจบ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- นำเข้าไลบรารี Flatpickr สำหรับปฏิทินแบบเลือกหลายวัน -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- นำเข้าภาษาไทยสำหรับปฏิทิน -->
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/th.js"></script>
+
     <style>
         body { font-family: 'Kanit', sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; color: #333; }
         .container { background: white; max-width: 500px; margin: 0 auto; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
         h2 { text-align: center; color: #222; margin-top: 0; }
-        .step-page { display: none; } /* ซ่อนทุกหน้าไว้ก่อน */
-        .step-page.active { display: block; } /* โชว์เฉพาะหน้าที่มีคลาส active */
+        .step-page { display: none; } 
+        .step-page.active { display: block; } 
         
-        /* สไตล์ปุ่มและฟอร์ม */
         label { font-size: 14px; font-weight: 500; display: block; margin: 15px 0 5px; }
         input, select, button { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-family: 'Kanit', sans-serif; box-sizing: border-box; font-size: 15px; }
         input[type="file"] { padding: 8px; font-size: 13px; }
+        
+        /* แก้ไขสีช่องเลือกวันให้ดูน่ากด */
+        #inputDate { background-color: #fff; cursor: pointer; border: 2px solid #222; text-align: center; font-weight: 500; }
+        
         button { background: #222; color: white; font-weight: 500; cursor: pointer; border: none; margin-top: 20px; transition: 0.3s; }
         button:hover { background: #444; }
         button.btn-secondary { background: #ddd; color: #333; margin-top: 10px; }
         button.btn-line { background: #00B900; font-size: 16px; font-weight: 600; }
         
-        /* สไตล์กล่องเตือนความจำ */
         .alert-box { background: #fff3cd; color: #856404; padding: 15px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; border-left: 4px solid #ffeeba; }
         .alert-box ul { padding-left: 20px; margin-top: 5px; }
         .text-red { color: #dc3545; font-weight: 600; }
         
-        /* สไตล์ตัวจับเวลา */
         .timer-bar { background: #dc3545; color: white; text-align: center; padding: 10px; font-size: 18px; font-weight: 600; border-radius: 8px; margin-bottom: 20px; position: sticky; top: 10px; z-index: 100; box-shadow: 0 4px 10px rgba(220,53,69,0.3); }
         
-        /* ป๊อปอัป */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
         .modal-content { background: white; padding: 25px; border-radius: 12px; max-width: 400px; width: 100%; }
         
-        /* สลิปตอนจบ */
         .slip-box { border: 2px dashed #ddd; padding: 20px; border-radius: 12px; margin-bottom: 20px; background: #fafafa; }
     </style>
 </head>
@@ -45,7 +52,7 @@
         
         <!-- หน้าที่ 1: เลือกวันที่และกติกา -->
         <div id="page-1" class="step-page active">
-            <h2>📱 เช็คคิว & ราคาเช่ามือถือ</h2>
+            <h2>📱 ระบบจองคิวเช่ามือถือ Ink-Nuam ให้เช่า</h2>
             <div class="alert-box">
                 <b>📝 เตรียมตัวให้พร้อมก่อนกดจองคิว (สำคัญมาก!)</b><br>
                 เพื่อความรวดเร็ว ระบบมีเวลาให้ทำรายการ <span class="text-red">20 นาที</span> กรุณาเตรียมข้อมูลดังนี้:
@@ -55,19 +62,21 @@
                     <li>บัตรคอนเสิร์ต / งาน ที่เข้าชม / สิทธิ์ผู้โชคดี / หลักฐานการเดินทาง</li>
                     <li>รูปหน้าแอคเคาท์ทั้ง 3 แอค (FB, IG, X แอคหลักเท่านั้น)</li>
                 </ul>
+               <span class="text-red">ทุกเอกสารใส่ลายน้ำ คาดข้อความเพื่อความปลอดภัย <b>"ใช้สำหรับเช่ามือถือกับพัทธ์ธีราและธนากรเท่านั้น"</b></span><br>
                 ⚠️ <b>เงื่อนไขสำคัญ:</b> วันรับเครื่อง ผู้เช่าต้องเซ็นสัญญาเช่า หากไม่สะดวกทำสัญญา ทางร้านขอสงวนสิทธิ์ยกเลิกโดยไม่คืนเงินจองทุกกรณี
             </div>
             
-            <label>เลือกวันที่ต้องการใช้งาน (ไป-กลับ)</label>
-            <input type="date" id="inputDate" required>
+            <label style="text-align:center;">เลือกวันที่ต้องการใช้งาน (จองวันเดียวให้กดซ้ำ 2 ครั้ง)</label>
+            <!-- เปลี่ยน Type จาก Date เป็น Text เพื่อรองรับระบบปฏิทิน Flatpickr -->
+            <input type="text" id="inputDate" placeholder="คลิกเพื่อเลือกวันไป - วันกลับ" readonly required>
             
             <button onclick="goToPage2()">ตรวจสอบคิวว่าง</button>
         </div>
 
-        <!-- หน้าที่ 2: เลือกรุ่นมือถือ (ส่วนนี้จะถูกพัฒนาต่อเพื่อต่อกับ Google Sheets ทีหลัง) -->
+        <!-- หน้าที่ 2: เลือกรุ่นมือถือ -->
         <div id="page-2" class="step-page">
             <h2>เลือกรุ่นที่ต้องการเช่า</h2>
-            <p style="text-align:center; font-size:14px; color:#666;">งาน: <span id="displayDateText"></span></p>
+            <p style="text-align:center; font-size:14px; color:#666;">วันที่ใช้งาน: <span id="displayDateText"></span></p>
             
             <label>เลือกรุ่นที่ว่าง</label>
             <select id="inputModel">
@@ -85,7 +94,6 @@
             <h2>ข้อมูลการจอง</h2>
             <p style="text-align:center; font-size:14px; color:#666;">กรุณาโอนเงินมัดจำ 300฿ เข้าบัญชีร้าน (สแกน QR Code)</p>
             
-            <!-- จำลองรูป QR Code -->
             <div style="text-align:center; margin-bottom:20px;">
                 <img src="https://via.placeholder.com/150x150.png?text=QR+Code" alt="QR Code จ่ายเงิน" style="border-radius:12px;">
             </div>
@@ -110,7 +118,6 @@
             <label>2. แนบบัตรประชาชน</label>
             <input type="file" id="fileIdCard" accept="image/*">
             
-            <!-- ช่องสำหรับผู้ปกครอง (ซ่อนไว้ก่อน จะโชว์เมื่ออายุน้อยกว่า 20) -->
             <div id="parentDocSection" style="display:none; background:#fef0f0; padding:15px; border-radius:8px; margin-top:10px;">
                 <label style="color:#dc3545;">*อายุต่ำกว่า 20 ปี: แนบบัตรประชาชนผู้ปกครอง</label>
                 <input type="file" id="fileParentId" accept="image/*">
@@ -188,6 +195,21 @@
     </div>
 
     <script>
+        // เปิดใช้งานระบบปฏิทิน Flatpickr
+        flatpickr("#inputDate", {
+            mode: "range", // เปิดโหมดเลือกหลายวัน (Range)
+            minDate: "today", // ห้ามเลือกวันย้อนหลัง
+            locale: "th", // ใช้ภาษาไทย
+            dateFormat: "d/m/Y", // รูปแบบ วัน/เดือน/ปี
+            placeholder: "คลิกเพื่อเลือกวันไป - วันกลับ",
+            onChange: function(selectedDates, dateStr, instance) {
+                // ถ้าลูกค้าต้องการจองวันเดียว ให้กดคลิกวันที่นั้นซ้ำ 2 ครั้ง
+                if (selectedDates.length === 1) {
+                    instance.setDate([selectedDates[0], selectedDates[0]], true);
+                }
+            }
+        });
+
         let timerInterval;
         let timeLeft = 1200; // 20 นาที = 1200 วินาที
         let isBookingStarted = false;
@@ -196,36 +218,37 @@
         function showPage(pageId) {
             document.querySelectorAll('.step-page').forEach(page => page.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
-            window.scrollTo(0, 0); // เลื่อนจอขึ้นบนสุดเสมอ
+            window.scrollTo(0, 0); 
         }
 
         // หน้า 1 ไป 2
         function goToPage2() {
             const date = document.getElementById('inputDate').value;
-            if(!date) { alert("กรุณาเลือกวันที่ก่อนครับ"); return; }
+            if(!date || !date.includes('ถึง')) { // เช็กว่าเลือกครบ 2 วัน (หรือวันเดียวซ้ำ 2 ครั้ง) หรือยัง
+                // Flatpickr โหมดภาษาไทย จะใช้คำว่า " ถึง " คั่นกลางระหว่างวันที่
+                if(!date.includes('ถึง') && date !== "") {
+                    // อนุโลมให้ผ่านกรณีที่โค้ดดึงวันที่เดียวกันมาต่อกัน
+                } else if (!date) {
+                    alert("กรุณาเลือกวันที่ต้องการใช้งานให้ครบถ้วนครับ (หากใช้งานวันเดียว ให้กดที่วันที่นั้นซ้ำ 2 ครั้ง)"); 
+                    return; 
+                }
+            }
             document.getElementById('displayDateText').innerText = date;
             showPage('page-2');
         }
 
-        // เปิดป๊อปอัปด่านวัดใจ
-        function showLockQueueModal() {
-            document.getElementById('lockQueueModal').style.display = "flex";
-        }
-        function closeModal() {
-            document.getElementById('lockQueueModal').style.display = "none";
-        }
+        function showLockQueueModal() { document.getElementById('lockQueueModal').style.display = "flex"; }
+        function closeModal() { document.getElementById('lockQueueModal').style.display = "none"; }
 
-        // เริ่มจับเวลาและเข้าสู่ฟอร์ม (ยึดคิว)
         function startBooking() {
             closeModal();
             isBookingStarted = true;
             
-            // ดักจับการกด Back
             history.pushState(null, null, location.href);
             window.onpopstate = function () {
                 if(isBookingStarted) {
                     alert("⚠️ คิวของคุณหลุดแล้ว! เนื่องจากมีการออกหรือกดย้อนกลับ กรุณาเริ่มต้นทำรายการใหม่");
-                    location.reload(); // รีเฟรชล้างค่าทิ้งหมด
+                    location.reload(); 
                 }
             };
 
@@ -233,7 +256,6 @@
             startTimer();
         }
 
-        // ระบบจับเวลา
         function startTimer() {
             const display = document.getElementById('timerDisplay');
             timerInterval = setInterval(function () {
@@ -252,7 +274,6 @@
             }, 1000);
         }
 
-        // เช็กอายุเพื่อเปิดช่องผู้ปกครอง
         function checkAge() {
             const age = document.getElementById('inputAge').value;
             const parentDoc = document.getElementById('parentDocSection');
@@ -263,9 +284,7 @@
             }
         }
 
-        // ตรวจสอบและไปหน้ารีวิว
         function goToReview() {
-            // ตรวจสอบว่าแนบโซเชียลอย่างน้อย 2 ไฟล์หรือไม่
             const fb = document.getElementById('fileFB').files.length;
             const ig = document.getElementById('fileIG').files.length;
             const x = document.getElementById('fileX').files.length;
@@ -276,7 +295,6 @@
             }
             document.getElementById('socialError').style.display = "none";
 
-            // ดึงข้อมูลไปโชว์หน้ารีวิว
             document.getElementById('revModel').innerText = document.getElementById('inputModel').value;
             document.getElementById('revName').innerText = document.getElementById('inputName').value;
             document.getElementById('revAge').innerText = document.getElementById('inputAge').value;
@@ -285,21 +303,18 @@
             showPage('page-4');
         }
 
-        // ยืนยันการจองและสร้างสลิป
         function submitBooking() {
-            clearInterval(timerInterval); // หยุดเวลา
-            isBookingStarted = false; // ปลดล็อกปุ่ม Back ให้ทำงานปกติ
+            clearInterval(timerInterval); 
+            isBookingStarted = false; 
             
-            // สร้างข้อมูลสลิป
             const today = new Date();
             document.getElementById('slipDate').innerText = today.toLocaleDateString('th-TH') + " " + today.toLocaleTimeString('th-TH');
-            document.getElementById('slipId').innerText = "INK-" + Math.floor(100000 + Math.random() * 900000); // จำลองรหัส
+            document.getElementById('slipId').innerText = "INK-" + Math.floor(100000 + Math.random() * 900000); 
             document.getElementById('slipModel').innerText = document.getElementById('inputModel').value;
             document.getElementById('slipName').innerText = document.getElementById('inputName').value;
             
             showPage('page-5');
             
-            // ใช้ไลบรารี html2canvas แคปหน้าจอส่วนสลิปให้เป็นรูปภาพ
             setTimeout(() => {
                 html2canvas(document.getElementById("slipArea")).then(canvas => {
                     const imgData = canvas.toDataURL("image/png");
